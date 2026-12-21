@@ -79,6 +79,17 @@ main{width:100%;flex:1;display:grid;place-items:center}
 .ending-copy{max-width:470px;margin:0 auto 23px;color:#b5aab0;font-size:10px;line-height:1.85}
 .stamp{display:inline-block;border:1px solid #42694d;color:#a7d2b0;padding:9px 13px;font-size:8px;letter-spacing:.15em;margin-bottom:27px}
 .flash{position:fixed;inset:0;z-index:4;background:#f7e9ed;opacity:0;pointer-events:none}
+.takeover{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:#050507;color:#f5f0f2;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+.takeover.show{visibility:visible;animation:takeoverIn .32s steps(2) forwards}
+.takeover.red{background:radial-gradient(ellipse at center,#7e1024 0%,#2b0710 58%,#050406 100%)}
+.takeover-inner{width:min(100%,560px);border:1px solid currentColor;padding:clamp(22px,6vw,48px) 18px;box-shadow:0 0 70px #ff193b28}
+.takeover-label{font-size:9px;letter-spacing:.3em;margin-bottom:26px;opacity:.8}
+.takeover-title{font-size:clamp(38px,11vw,86px);font-weight:950;letter-spacing:-.09em;line-height:.9;margin:0;text-transform:uppercase}
+.takeover-copy{font-size:10px;line-height:1.8;letter-spacing:.12em;margin:24px auto 0;max-width:380px}
+.takeover-bar{height:3px;background:#ffffff30;margin:28px auto 0;max-width:320px;overflow:hidden}
+.takeover-bar:after{content:"";display:block;width:40%;height:100%;background:currentColor;animation:scan 1.1s ease-in-out infinite alternate}
+@keyframes takeoverIn{0%{opacity:0;transform:scale(1.05)}20%{opacity:1}35%{opacity:.35}55%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes scan{to{transform:translateX(160%)}}
 .flash.on{animation:flash .22s ease-out}
 body.glitch{animation:jitter .13s steps(2) infinite}
 body.glitch .message{text-shadow:-3px 0 #ed334e,3px 0 #20b6bf}
@@ -96,7 +107,7 @@ body.blackout .shell{opacity:.08;transition:opacity .15s}
 </style>
 </head>
 <body>
-<div class="ambient" aria-hidden="true"></div><div class="scanlines" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div class="flash" id="flash" aria-hidden="true"></div>
+<div class="ambient" aria-hidden="true"></div><div class="scanlines" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div class="flash" id="flash" aria-hidden="true"></div><div class="takeover" id="takeover" aria-hidden="true"><div class="takeover-inner"><div class="takeover-label" id="takeoverLabel">NOO SYSTEM / SIGNAL EVENT</div><h2 class="takeover-title" id="takeoverTitle">SIGNAL LOST</h2><p class="takeover-copy" id="takeoverCopy">UNIDENTIFIED TRANSMISSION DETECTED</p><div class="takeover-bar"></div></div></div>
 <div class="shell">
 <header><div class="brand">N<span style="color:#f04458">OO</span><em style="color:#f04458">.</em>EXE</div><div class="header-right"><span><i class="live-dot"></i><span id="status">STANDBY</span></span><button class="icon-btn" id="sound" type="button" aria-label="Toggle sound">SOUND: ON</button></div></header>
 <main>
@@ -110,7 +121,7 @@ body.blackout .shell{opacity:.08;transition:opacity .15s}
 <div class="intro-cell"><div class="cell-label">CONNECTION</div><div class="cell-value">ESTABLISHED</div></div>
 <div class="intro-cell"><div class="cell-label">STATUS</div><div class="cell-value green">WAITING</div></div>
 </div>
-<p class="intro-copy">There is something in the signal.<br>Keep this page open until the transmission ends.<br><span style="color:#766a72">Press ESC or STOP to leave at any time.</span></p>
+<p class="intro-copy">There is something in the signal.<br>Keep this page open until the transmission ends.<br><span style="color:#766a72">A fictional browser-only horror experience.</span></p>
 <button class="start-btn" id="start" type="button">▶ &nbsp; ACCEPT TRANSMISSION</button>
 <div class="small-hint">SOUND IS SYNTHESIZED LOCALLY · NO DOWNLOAD REQUIRED</div>
 </section>
@@ -119,7 +130,7 @@ body.blackout .shell{opacity:.08;transition:opacity .15s}
 <div class="message-wrap"><div class="ghost" id="ghost">CONNECTING...</div><h2 class="message" id="message">CONNECTING...</h2><p class="description" id="description">Establishing signal.</p></div>
 <div class="terminal"><div class="terminal-head"><span>NOO://INCOMING/TRANSMISSION</span><span id="terminalState">LISTENING</span></div><div class="terminal-lines" id="logs"></div></div>
 <div class="progress-wrap"><div class="progress-info"><span>TRANSMISSION</span><span id="percent">0%</span></div><div class="progress-track"><div class="progress-fill" id="fill"></div></div></div>
-<button class="stop-btn" id="stop" type="button">TERMINATE TRANSMISSION <span>ESC</span></button>
+
 </section>
 <section class="screen hidden" id="ending">
 <div class="ending-mark">✓</div><div class="kicker">TRANSMISSION ENDED</div>
@@ -135,7 +146,7 @@ body.blackout .shell{opacity:.08;transition:opacity .15s}
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const intro=$('intro'),experience=$('experience'),ending=$('ending');
-let raf=0,logTimer=0,startedAt=0,stopped=true,lastPhase=-1,lastLogSecond=-1;
+let raf=0,logTimer=0,startedAt=0,stopped=true,lastPhase=-1,lastLogSecond=-1,takeoverTimer=0;
 let audio=null,master=null,drone=null,soundOn=true;
 const stages=[
 {at:0,name:'HANDSHAKE',title:'CONNECTING...',desc:'The signal is searching for a source.',lines:['Handshake request accepted.','Unknown carrier detected.','Opening isolated visual channel...']},
@@ -177,6 +188,22 @@ audio=null;master=null;drone=null;setTimeout(()=>old.close().catch(()=>{}),500);
 function cueFlash(){const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 function setStage(index){
 if(index===lastPhase)return;lastPhase=index;
+clearTimeout(takeoverTimer);
+const shock=$('takeover');
+shock.className='takeover';
+if(index===3||index===4){
+$('takeoverLabel').textContent=index===3?'NOO SYSTEM / DISPLAY ANOMALY':'NOO SYSTEM / CRITICAL EVENT';
+$('takeoverTitle').textContent=index===3?'IT IS STILL HERE':'STOP WATCHING';
+$('takeoverCopy').textContent=index===3?'VISUAL CHANNEL OVERRIDDEN · SIMULATED EVENT':'SIGNAL COLLAPSE IMMINENT · SIMULATED EVENT';
+shock.className='takeover show '+(index===4?'red':'');
+takeoverTimer=setTimeout(()=>{shock.className='takeover'},2600);
+} else if(index===5){
+$('takeoverLabel').textContent='NOO SYSTEM / CONNECTION LOST';
+$('takeoverTitle').textContent='GOODBYE';
+$('takeoverCopy').textContent='CLOSING TRANSMISSION...';
+shock.className='takeover show';
+takeoverTimer=setTimeout(()=>{shock.className='takeover'},1300);
+}
 const stage=stages[index];
 $('phase').textContent=stage.name;$('message').textContent=stage.title;$('ghost').textContent=stage.title;$('description').textContent=stage.desc;
 $('terminalState').textContent=index>=4?'UNSTABLE':'RECEIVING';
@@ -188,7 +215,7 @@ if(index===3||index===4)cueFlash();
 if(index===5){document.body.classList.add('blackout');setTimeout(()=>document.body.classList.remove('blackout'),850)}
 }
 function cleanup(){
-stopped=true;cancelAnimationFrame(raf);clearInterval(logTimer);
+stopped=true;cancelAnimationFrame(raf);clearInterval(logTimer);clearTimeout(takeoverTimer);$('takeover').className='takeover';
 document.body.classList.remove('glitch','red-alert','blackout');audioStop();
 }
 function finish(userStopped=false){
@@ -218,14 +245,12 @@ raf=requestAnimationFrame(frame);
 }
 function stop(){if(stopped)return;finish(true)}
 $('start').addEventListener('click',start);
-$('stop').addEventListener('click',stop);
 $('again').addEventListener('click',()=>{cleanup();ending.classList.add('hidden');intro.classList.remove('hidden');$('status').textContent='STANDBY'});
 $('sound').addEventListener('click',()=>{
 soundOn=!soundOn;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF');
 if(!soundOn)audioStop();
 else if(!stopped){audioStart();tone(220,.12,.04)}
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape')stop()});
 window.addEventListener('pagehide',cleanup);
 })();
 </script>
