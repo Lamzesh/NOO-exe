@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#09080b">
-<meta name="description" content="NOO.exe — a one-minute interactive digital horror experience.">
-<meta property="og:title" content="NOO.exe — Signal Lost">
-<meta property="og:description" content="One minute. One signal. Keep watching.">
-<title>NOO.exe — Signal Lost</title>
+<meta name="theme-color" content="#f6f1e8">
+<meta name="description" content="A little surprise, prepared just for you.">
+<meta property="og:title" content="A little surprise for you">
+<meta property="og:description" content="Someone has prepared something for you.">
+<title>A little surprise for you</title>
 <style>
 :root{color-scheme:dark;--bg:#09080b;--panel:#100e12;--line:#30252d;--red:#f04458;--pale:#f1e9ed;--muted:#9a8d96;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
@@ -31,6 +31,38 @@ header{height:34px}
 main{width:100%;flex:1;display:grid;place-items:center}
 .screen{width:100%;max-width:760px;margin:auto;text-align:center;padding:clamp(35px,8vh,80px) 0}
 .hidden{display:none!important}
+body.gift-mode{color-scheme:light;background:#f6f1e8;color:#292821;font-family:Georgia,"Times New Roman",serif}
+.gift-mode .ambient,.gift-mode .scanlines,.gift-mode .vignette{display:none}
+.gift-mode .shell{max-width:760px;min-height:100svh;padding:24px clamp(18px,5vw,54px) 20px}
+.gift-mode header{height:30px}
+.gift-mode .brand{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.18em;color:#686457;font-weight:600}
+.gift-mode .brand em{color:#b18a55!important}
+.gift-mode .header-right{display:none}
+.gift-mode main{display:grid;place-items:center}
+.gift-mode .screen{max-width:560px;padding:35px 0;text-align:center}
+.gift-card{background:#fffdf8;border:1px solid #e8dfd0;border-radius:5px;padding:clamp(28px,7vw,54px) clamp(20px,6vw,48px);box-shadow:0 18px 55px #4e40200d}
+.gift-eyebrow{font-family:Arial,sans-serif;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#9a896c}
+.gift-art{width:112px;height:112px;margin:27px auto 23px;display:grid;place-items:center;position:relative}
+.gift-box{width:76px;height:62px;background:#b98d62;position:relative;border-radius:3px;box-shadow:0 8px 18px #8e6d4b25}
+.gift-box:before{content:"";position:absolute;left:0;right:0;top:17px;height:9px;background:#e8d6ae}
+.gift-box:after{content:"";position:absolute;left:33px;top:0;width:10px;height:62px;background:#e8d6ae}
+.gift-bow{position:absolute;top:8px;left:35px;width:42px;height:22px;border:7px solid #e8d6ae;border-radius:50% 50% 4px 50%;transform:rotate(-18deg);z-index:1}
+.gift-bow:after{content:"";position:absolute;width:42px;height:22px;border:7px solid #e8d6ae;border-radius:50% 50% 50% 4px;left:0;top:-7px;transform:translateX(15px) rotate(35deg)}
+.gift-title{font-size:clamp(31px,7vw,46px);line-height:1.08;font-weight:400;letter-spacing:-.04em;margin:0;color:#302d26}
+.gift-copy{font-size:14px;line-height:1.8;color:#827967;margin:17px auto 27px;max-width:350px}
+.gift-button{min-width:220px;border:0;border-radius:3px;background:#343c32;color:#fffdf8;padding:16px 24px;font-family:Arial,sans-serif;font-size:10px;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;box-shadow:0 7px 18px #343c3224;transition:transform .18s,background .18s}
+.gift-button:hover{background:#4b5947;transform:translateY(-1px)}
+.gift-note{font-family:Arial,sans-serif;font-size:9px;letter-spacing:.08em;color:#aaa18f;margin-top:18px}
+.gift-mode .footer{border-color:#e6dfd3;color:#9b927f;font-family:Arial,sans-serif;letter-spacing:.08em}
+body.horror-mode{color-scheme:dark;background:radial-gradient(ellipse at 50% 42%,#241019 0%,#100c12 40%,#070709 100%);color:var(--pale);font-family:var(--mono)}
+body.horror-mode .ambient,body.horror-mode .scanlines,body.horror-mode .vignette{display:block}
+body.horror-mode .shell{max-width:1100px;padding:22px clamp(17px,4vw,48px) 18px}
+body.horror-mode .brand{font-family:var(--mono);color:#eee7eb}
+body.horror-mode .header-right{display:flex}
+body.horror-mode .screen{max-width:760px}
+body.horror-mode .footer{border-color:#282129;color:#766a73;font-family:var(--mono);letter-spacing:.13em}
+body.horror-mode .gift-card{display:none}
+
 .kicker{font-size:9px;letter-spacing:.32em;text-transform:uppercase;color:#b5a6ae}
 .kicker:before,.kicker:after{content:"";display:inline-block;width:26px;height:1px;background:#60313d;vertical-align:middle;margin:0 12px}
 .hero-wrap{position:relative;margin:30px 0 12px}
@@ -106,12 +138,12 @@ body.blackout .shell{opacity:.08;transition:opacity .15s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="gift-mode">
 <div class="ambient" aria-hidden="true"></div><div class="scanlines" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div class="flash" id="flash" aria-hidden="true"></div><div class="takeover" id="takeover" aria-hidden="true"><div class="takeover-inner"><div class="takeover-label" id="takeoverLabel">NOO SYSTEM / SIGNAL EVENT</div><h2 class="takeover-title" id="takeoverTitle">SIGNAL LOST</h2><p class="takeover-copy" id="takeoverCopy">UNIDENTIFIED TRANSMISSION DETECTED</p><div class="takeover-bar"></div></div></div>
 <div class="shell">
-<header><div class="brand">N<span style="color:#f04458">OO</span><em style="color:#f04458">.</em>EXE</div><div class="header-right"><span><i class="live-dot"></i><span id="status">STANDBY</span></span><button class="icon-btn" id="sound" type="button" aria-label="Toggle sound">SOUND: ON</button></div></header>
+<header><div class="brand">UNKNOWN SIGNAL</div><div class="header-right"><span><i class="live-dot"></i><span id="status">STANDBY</span></span><button class="icon-btn" id="sound" type="button" aria-label="Toggle sound">SOUND: ON</button></div></header>
 <main>
-<section class="screen" id="intro">
+<section class="screen" id="intro"><div class="gift-card"><div class="gift-eyebrow">A LITTLE SOMETHING FOR YOU</div><div class="gift-art" aria-hidden="true"><div class="gift-bow"></div><div class="gift-box"></div></div><h1 class="gift-title">Someone has a surprise for you.</h1><p class="gift-copy">It is ready whenever you are. Take a moment, get comfortable, and open it when you feel like it.</p><button class="gift-button" id="start" type="button">Open your surprise</button><div class="gift-note">MADE ESPECIALLY FOR YOU</div></div>
 <div class="kicker">AN INTERACTIVE DIGITAL HORROR</div>
 <div class="hero-wrap"><div class="hero-shadow" aria-hidden="true">NOO.exe</div><h1 class="hero">NOO.exe</h1></div>
 <div class="subhead">A SIGNAL HAS FOUND ITS WAY HERE.</div>
@@ -122,25 +154,24 @@ body.blackout .shell{opacity:.08;transition:opacity .15s}
 <div class="intro-cell"><div class="cell-label">STATUS</div><div class="cell-value green">WAITING</div></div>
 </div>
 <p class="intro-copy">There is something in the signal.<br>Keep this page open until the transmission ends.<br><span style="color:#766a72">A fictional browser-only horror experience.</span></p>
-<button class="start-btn" id="start" type="button">▶ &nbsp; ACCEPT TRANSMISSION</button>
-<div class="small-hint">SOUND IS SYNTHESIZED LOCALLY · NO DOWNLOAD REQUIRED</div>
+
 </section>
 <section class="screen experience hidden" id="experience" aria-live="polite">
 <div class="phase-row"><span class="phase-dot"></span><span id="phase">INITIALIZING</span><span class="clock" id="clock">00:00</span></div>
 <div class="message-wrap"><div class="ghost" id="ghost">CONNECTING...</div><h2 class="message" id="message">CONNECTING...</h2><p class="description" id="description">Establishing signal.</p></div>
-<div class="terminal"><div class="terminal-head"><span>NOO://INCOMING/TRANSMISSION</span><span id="terminalState">LISTENING</span></div><div class="terminal-lines" id="logs"></div></div>
+<div class="terminal"><div class="terminal-head"><span>INCOMING / 001</span><span id="terminalState">LISTENING</span></div><div class="terminal-lines" id="logs"></div></div>
 <div class="progress-wrap"><div class="progress-info"><span>TRANSMISSION</span><span id="percent">0%</span></div><div class="progress-track"><div class="progress-fill" id="fill"></div></div></div>
 
 </section>
 <section class="screen hidden" id="ending">
 <div class="ending-mark">✓</div><div class="kicker">TRANSMISSION ENDED</div>
 <h2 class="ending-title">YOU GOT<br><span>PRANKED.</span></h2>
-<p class="ending-copy">Relax. Nothing happened to your device. No files were opened, scanned, changed, or uploaded. This was an interactive browser experience from NOO LABS.</p>
+<p class="ending-copy">Relax. Nothing happened to your device. No files were opened, scanned, changed, or uploaded. This was a harmless interactive browser prank.</p>
 <div class="stamp">NO VIRUS &nbsp;·&nbsp; NO ACCESS &nbsp;·&nbsp; NO DAMAGE</div><br>
 <button class="start-btn" id="again" type="button">↻ &nbsp; PLAY AGAIN</button>
 </section>
 </main>
-<footer><span>NOO LABS / EXPERIMENT 001</span><span>FICTIONAL EXPERIENCE</span></footer>
+<footer><span>A LITTLE SURPRISE</span><span>MADE FOR YOU</span></footer>
 </div>
 <script>
 (()=>{'use strict';
@@ -236,7 +267,7 @@ if(elapsed>=60){finish(false);return}
 raf=requestAnimationFrame(frame);
 }
 function start(){
-cleanup();lastPhase=-1;lastLogSecond=-1;$('logs').replaceChildren();
+cleanup();document.body.classList.remove("gift-mode");document.body.classList.add("horror-mode");document.title="";lastPhase=-1;lastLogSecond=-1;$('logs').replaceChildren();
 intro.classList.add('hidden');ending.classList.add('hidden');experience.classList.remove('hidden');
 $('status').textContent='TRANSMISSION ACTIVE';startedAt=performance.now();stopped=false;
 audioStart();tone(196,.2,.05);addLog('Transmission accepted. Listening...','good');
